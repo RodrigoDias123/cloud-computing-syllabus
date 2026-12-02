@@ -1,0 +1,28 @@
+# Exercício 02, tarefa 2: o que fica FORA do build context.
+
+# Git
+.git
+.gitignore
+
+# Segredos: variáveis de ambiente locais, chaves e certificados
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+
+# Node / Next.js
+node_modules
+.next
+
+# Editores e sistema
+.vscode
+.idea
+*.swp
+.DS_Store
