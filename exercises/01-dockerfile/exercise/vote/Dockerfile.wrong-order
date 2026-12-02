@@ -1,0 +1,19 @@
+# Exercício 01, tarefa 5: o mesmo Dockerfile do vote com a ordem errada, só para medir.
+# O código é copiado ANTES do pip install, por isso qualquer mudança no código
+# invalida a cache e reinstala todas as dependências.
+# Build (da raiz): docker build -t vote:wrong-order -f exercises/01-dockerfile/exercise/vote/Dockerfile.wrong-order exercises/01-dockerfile/exercise/vote
+
+FROM python:3.14-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+COPY vote/ ./vote/
+RUN pip install --no-cache-dir -r requirements.txt
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
+EXPOSE 8080
+
+CMD ["uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]

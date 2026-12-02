@@ -1,0 +1,6 @@
+# Desafio 01: vote construído sobre alpine.
+# Build (da raiz): docker build -t vote:alpine -f exercises/01-dockerfile/challenge/Dockerfile.alpine app/vote
+#
+# TODO:
+# - FROM python:3.14-alpine. Verifica se alguma dependência precisa de compilar (musl, sem wheels).
+

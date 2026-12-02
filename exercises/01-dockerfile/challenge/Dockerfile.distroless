@@ -1,0 +1,9 @@
+# Desafio 01: vote construído sobre distroless.
+# Build (da raiz): docker build -t vote:distroless -f exercises/01-dockerfile/challenge/Dockerfile.distroless app/vote
+#
+# TODO:
+# - Stage de build (python:3.14-slim): cria um virtualenv (python -m venv /venv) e instala lá as dependências.
+# - Stage final FROM gcr.io/distroless/python3-debian13: copia o /venv e o código.
+# - Não há shell nem `uvicorn` no PATH: usa ENTRYPOINT/CMD em forma exec, ex.
+#   ["/venv/bin/python", "-m", "uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]
+#   (confirma que a versão do Python do venv é a mesma da imagem distroless).
