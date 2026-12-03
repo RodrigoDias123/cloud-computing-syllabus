@@ -1,0 +1,106 @@
+# Exercício 03: a voting app inteira com Docker Compose.
+# Correr (desta pasta): cp .env.example .env && docker compose up -d --build --wait
+# Escalar o vote:       docker compose up -d --scale vote=3
+#
+# Portas na máquina:
+# - result: 5001 (fixa, só há um contentor).
+# - vote:   intervalo 5002-5004, uma porta por réplica (até 3). Uma porta fixa
+#           não dá para escalar: as réplicas não podem publicar todas a mesma.
+#           O intervalo não pode incluir a 5001, senão choca com o result.
+#           Ver a porta de cada réplica: docker compose port --index N vote 8080
+
+name: voting-app
+
+services:
+  redis:
+    image: redis:8.8.4-alpine
+    # Tarefa 2: Redis só aceita clientes com a password.
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?define REDIS_PASSWORD no .env}
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  db:
+    image: postgres:18.6-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB no .env}
+    volumes:
+      # PostgreSQL 18 guarda os dados em /var/lib/postgresql.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1 testa TCP, que só abre depois do arranque inicial.
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  vote:
+    build:
+      context: ./vote
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    ports:
+      - "5002-5004:8080"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      OPTION_A: ${OPTION_A:-Cats}
+      OPTION_B: ${OPTION_B:-Dogs}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # A imagem não tem curl: usa o Python que já lá está.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  result:
+    build: ./result
+    ports:
+      - "5001:8080"
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      OPTION_A: ${OPTION_A:-Cats}
+      OPTION_B: ${OPTION_B:-Dogs}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # A imagem não tem curl: usa o fetch do Node.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  worker:
+    build: ./worker
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

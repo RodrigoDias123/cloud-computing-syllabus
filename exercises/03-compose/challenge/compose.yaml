@@ -1,0 +1,9 @@
+# Desafio 03: nginx à frente do vote escalado.
+# TODO:
+# - Parte do compose.yaml do exercício.
+# - Tarefa 1: serviço `nginx` que é o ÚNICO a publicar uma porta, com a config de ./nginx/nginx.conf;
+#   tira o `ports:` do vote.
+# - Tarefa 2: docker compose up -d --scale vote=3 e envia tráfego com app/seed (ver app/seed/README.md)
+#   para a porta do nginx.
+# - Tarefa 3: conta os pedidos por contentor (docker compose logs vote) e repete com --scale vote=5
+#   com o nginx a correr.
