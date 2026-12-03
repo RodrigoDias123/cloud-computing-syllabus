@@ -1,9 +1,37 @@
 # Desafio 01: vote construído sobre distroless.
 # Build (da raiz): docker build -t vote:distroless -f exercises/01-dockerfile/challenge/Dockerfile.distroless app/vote
 #
-# TODO:
-# - Stage de build (python:3.14-slim): cria um virtualenv (python -m venv /venv) e instala lá as dependências.
-# - Stage final FROM gcr.io/distroless/python3-debian13: copia o /venv e o código.
-# - Não há shell nem `uvicorn` no PATH: usa ENTRYPOINT/CMD em forma exec, ex.
-#   ["/venv/bin/python", "-m", "uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]
-#   (confirma que a versão do Python do venv é a mesma da imagem distroless).
+# A imagem gcr.io/distroless/python3-debian13 traz o Python do Debian 13
+# (/usr/bin/python3 -> 3.13), não o 3.14 das imagens python:*. Um venv guarda
+# o caminho e a versão do interpretador que o criou, por isso o stage de build
+# tem de usar o MESMO Python: debian:13-slim com o python3 do apt. Com
+# python:3.14-slim o venv apontaria para /usr/local/bin/python3.14, que não
+# existe na imagem final, e os pacotes estariam em lib/python3.14.
+
+# ---- Stage 1: build ----
+FROM debian:13-slim AS build
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /venv
+
+COPY requirements.txt .
+RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
+
+# ---- Stage 2: runtime ----
+FROM gcr.io/distroless/python3-debian13
+
+WORKDIR /app
+
+COPY --from=build /venv /venv
+COPY vote/ ./vote/
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
+EXPOSE 8080
+
+# Sem shell nem uvicorn no PATH: forma exec, com o python do venv.
+ENTRYPOINT ["/venv/bin/python", "-m", "uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]

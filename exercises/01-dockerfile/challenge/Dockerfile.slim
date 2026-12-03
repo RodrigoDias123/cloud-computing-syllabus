@@ -1,5 +1,20 @@
 # Desafio 01: vote construído sobre slim.
 # Build (da raiz): docker build -t vote:slim -f exercises/01-dockerfile/challenge/Dockerfile.slim app/vote
-#
-# TODO:
-# - FROM python:3.14-slim, mesma estrutura do exercício (dependências antes do código).
+
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# Dependências primeiro: esta layer só é refeita quando requirements.txt muda.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Código depois.
+COPY vote/ ./vote/
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
+EXPOSE 8080
+
+CMD ["uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]

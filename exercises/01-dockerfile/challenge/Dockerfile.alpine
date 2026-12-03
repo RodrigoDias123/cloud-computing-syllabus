@@ -1,6 +1,23 @@
 # Desafio 01: vote construído sobre alpine.
 # Build (da raiz): docker build -t vote:alpine -f exercises/01-dockerfile/challenge/Dockerfile.alpine app/vote
 #
-# TODO:
-# - FROM python:3.14-alpine. Verifica se alguma dependência precisa de compilar (musl, sem wheels).
+# Alpine usa musl em vez de glibc. Todas as dependências com código nativo
+# (pydantic-core, markupsafe) publicam wheels musllinux para cp314, por isso
+# não é preciso instalar gcc/musl-dev. Se alguma não tivesse, o pip tentaria
+# compilar a partir do sdist e o build falhava (ou ficava muito mais lento).
 
+FROM python:3.14-alpine
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY vote/ ./vote/
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
+EXPOSE 8080
+
+CMD ["uvicorn", "vote.main:app", "--host", "0.0.0.0", "--port", "8080"]
