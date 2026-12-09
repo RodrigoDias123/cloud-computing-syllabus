@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result
+  labels:
+    app: result
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      labels:
+        app: result
+    spec:
+      # Não precisa das variáveis automáticas dos Services: usa DNS (PGHOST: db).
+      enableServiceLinks: false
+      containers:
+        - name: result
+          image: result:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          # Configuração (PGHOST, PGDATABASE, PGUSER, OPTION_A, OPTION_B...) do ConfigMap.
+          envFrom:
+            - configMapRef:
+                name: voting
+          # A password do PostgreSQL vem do Secret "db".
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: PGPASSWORD
+          # Só recebe tráfego quando chega ao PostgreSQL.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 5
+          # Reinicia o container se o processo deixar de responder.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result
+spec:
+  type: ClusterIP
+  selector:
+    app: result
+  ports:
+    - port: 8080
+      targetPort: 8080
