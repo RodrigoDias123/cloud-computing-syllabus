@@ -18,8 +18,6 @@ metadata:
     app: db
 spec:
   replicas: 1
-  # Apaga o Pod antigo antes de criar o novo: nunca há dois
-  # PostgreSQL a escrever no mesmo volume.
   strategy:
     type: Recreate
   selector:
