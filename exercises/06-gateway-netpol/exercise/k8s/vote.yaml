@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  labels:
+    app: vote
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vote
+  template:
+    metadata:
+      labels:
+        app: vote
+    spec:
+      # Sem isto, o Kubernetes injeta REDIS_PORT=tcp://<ip>:6379 (do Service "redis")
+      # e o vote falha porque espera só o número da porta.
+      enableServiceLinks: false
+      containers:
+        - name: vote
+          image: vote:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          # Configuração (REDIS_HOST, OPTION_A, OPTION_B...) do ConfigMap.
+          envFrom:
+            - configMapRef:
+                name: voting
+          # A password do Redis vem do Secret do tutorial.
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis
+                  key: password
+          # Só recebe tráfego quando chega ao Redis.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 5
+          # Reinicia o container se o processo deixar de responder.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+spec:
+  type: ClusterIP
+  selector:
+    app: vote
+  ports:
+    - port: 8080
+      targetPort: 8080
