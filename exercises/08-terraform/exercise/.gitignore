@@ -1,0 +1,6 @@
+# State: guarda os certificados e a chave do cluster em texto simples.
+*.tfstate
+*.tfstate.*
+# Providers descarregados pelo terraform init.
+.terraform/
+# .terraform.lock.hcl NÃO está aqui: vai para o Git.
