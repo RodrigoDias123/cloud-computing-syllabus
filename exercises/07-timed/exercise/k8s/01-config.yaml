@@ -1,0 +1,10 @@
+# Tarefa 4: configuração num ConfigMap. A password do Redis está no Secret
+# "redis", criado com kubectl create secret, e não em nenhum ficheiro.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web
+data:
+  REDIS_HOST: redis
+  index.html: |
+    <h1>Sessao 07</h1>

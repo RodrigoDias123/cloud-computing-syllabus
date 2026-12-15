@@ -1,0 +1,15 @@
+# Tarefa 7: web.localhost -> Service web, pelo Gateway "timed" que o
+# scripts/07-prepare.sh cria.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+spec:
+  parentRefs:
+    - name: timed
+  hostnames:
+    - web.localhost
+  rules:
+    - backendRefs:
+        - name: web
+          port: 80

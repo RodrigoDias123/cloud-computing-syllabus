@@ -1,0 +1,19 @@
+# Session 07 tutorial: a Pod that refuses to run as root and cannot gain privileges.
+# The nginx image runs as root, so this Pod fails with CreateContainerConfigError;
+# read the event, then compare with an image built to run as a normal user.
+#   kubectl apply -f sessions/07-scheduling-rbac/security-context.yaml
+#   kubectl describe pod hardened
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: nginx
+      image: nginx:1.30.6-alpine
+      imagePullPolicy: IfNotPresent
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
