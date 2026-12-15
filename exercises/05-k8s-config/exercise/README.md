@@ -1,7 +1,5 @@
 # Session 05: Kubernetes II, configuration, probes and storage — exercise
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-05-kubernetes-ii-configuration-probes-and-storage). As secções a partir de **Submission** são para tu preencheres.
-
 > **Nota sobre o Starting point:** esta pasta já existe (tem este README e os ficheiros com os TODO), por isso `cp -r origem destino` criaria uma subpasta a mais. Usa antes:
 >
 > ```bash

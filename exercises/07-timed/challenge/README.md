@@ -1,7 +1,5 @@
 # Session 07: Kubernetes IV, scheduling, RBAC and securityContext — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-07-kubernetes-iv-scheduling-rbac-and-securitycontext). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/07-timed/challenge/`

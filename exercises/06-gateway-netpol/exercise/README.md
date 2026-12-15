@@ -1,7 +1,5 @@
 # Session 06: Kubernetes III, Helm, Gateway API and NetworkPolicies — exercise
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-06-kubernetes-iii-helm-gateway-api-and-networkpolicies). As secções a partir de **Submission** são para tu preencheres.
-
 > **Nota sobre o Starting point:** esta pasta já existe (tem este README e os ficheiros com os TODO), por isso `cp -r origem destino` criaria uma subpasta a mais. Usa antes:
 >
 > ```bash

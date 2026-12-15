@@ -1,7 +1,5 @@
 # Session 06: Kubernetes III, Helm, Gateway API and NetworkPolicies — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-06-kubernetes-iii-helm-gateway-api-and-networkpolicies). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/06-gateway-netpol/challenge/`

@@ -1,7 +1,5 @@
 # Session 04: Kubernetes I, Pods, Deployments and Services — exercise
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-04-kubernetes-i-pods-deployments-and-services). As secções a partir de **Submission** são para tu preencheres.
-
 ## Exercise (individual)
 
 Folder: `exercises/04-k8s-basics/exercise/`

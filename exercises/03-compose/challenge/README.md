@@ -1,7 +1,5 @@
 # Session 03: Docker Compose — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-03-docker-compose). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/03-compose/challenge/`

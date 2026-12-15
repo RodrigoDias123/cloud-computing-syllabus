@@ -1,7 +1,5 @@
 # Session 02: Image security — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-02-image-security). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/02-image-security/challenge/`

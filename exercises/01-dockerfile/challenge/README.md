@@ -1,7 +1,5 @@
 # Session 01: Images and the Dockerfile — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-01-images-and-the-dockerfile). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/01-dockerfile/challenge/`

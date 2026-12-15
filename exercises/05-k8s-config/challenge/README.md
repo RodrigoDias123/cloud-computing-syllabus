@@ -1,7 +1,5 @@
 # Session 05: Kubernetes II, configuration, probes and storage — challenge
 
-> Enunciado copiado do [README da raiz](../../../README.md#session-05-kubernetes-ii-configuration-probes-and-storage). As secções a partir de **Submission** são para tu preencheres.
-
 ## Challenge (optional)
 
 Folder: `exercises/05-k8s-config/challenge/`
