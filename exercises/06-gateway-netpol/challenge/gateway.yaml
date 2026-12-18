@@ -1,0 +1,11 @@
+# Gateway próprio do desafio (no namespace ch06), para não mexer no do exercício.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: canary
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80

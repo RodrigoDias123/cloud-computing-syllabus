@@ -1,0 +1,18 @@
+# vote.localhost: 0% para vote:1.0 e 100% para vote:2.0.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vote
+spec:
+  parentRefs:
+    - name: canary
+  hostnames:
+    - vote.localhost
+  rules:
+    - backendRefs:
+        - name: vote-v1
+          port: 8080
+          weight: 0
+        - name: vote-v2
+          port: 8080
+          weight: 100

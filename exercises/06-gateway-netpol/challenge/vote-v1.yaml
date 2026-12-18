@@ -1,0 +1,44 @@
+# vote:1.0 com o seu próprio Deployment e Service (o canary usa os dois Services).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote-v1
+  labels:
+    app: vote
+    version: "1.0"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vote
+      version: "1.0"
+  template:
+    metadata:
+      labels:
+        app: vote
+        version: "1.0"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: vote
+          image: vote:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote-v1
+spec:
+  selector:
+    app: vote
+    version: "1.0"
+  ports:
+    - port: 8080
+      targetPort: 8080
