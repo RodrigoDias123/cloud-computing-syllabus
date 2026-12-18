@@ -1,0 +1,16 @@
+# Configuração da voting app. Não tem credenciais: as passwords
+# estão nos Secrets "redis" (password) e "db" (PGPASSWORD).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voting
+data:
+  # vote e worker
+  REDIS_HOST: redis
+  # result, worker e PostgreSQL
+  PGHOST: db
+  PGDATABASE: votes
+  PGUSER: postgres
+  # as duas opções do vote (o result tem de usar as mesmas)
+  OPTION_A: Cats
+  OPTION_B: Dogs

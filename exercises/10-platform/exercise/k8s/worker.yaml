@@ -1,0 +1,51 @@
+# worker: passa os votos do Redis para o PostgreSQL. Não tem porta, por isso
+# não tem Service nem probes HTTP.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    app: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      # Sem isto, o Kubernetes injeta REDIS_PORT=tcp://<ip>:6379 (do Service "redis")
+      # e o worker espera só o número da porta.
+      enableServiceLinks: false
+      containers:
+        - name: worker
+          image: worker:1.0
+          # Tarefa 3: nunca corre como root nem ganha mais privilégios do que o processo pai.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+          imagePullPolicy: IfNotPresent
+          # Configuração (REDIS_HOST, PGHOST, PGDATABASE, PGUSER) do ConfigMap.
+          envFrom:
+            - configMapRef:
+                name: voting
+          # As duas passwords vêm dos Secrets.
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis
+                  key: password
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: PGPASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
