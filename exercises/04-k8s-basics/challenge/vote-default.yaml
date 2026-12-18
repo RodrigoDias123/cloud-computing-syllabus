@@ -1,0 +1,23 @@
+# Run 1: o Deployment do exercício 04, sem strategy (por omissão maxSurge 25%, maxUnavailable 25%).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  labels:
+    app: vote
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vote
+  template:
+    metadata:
+      labels:
+        app: vote
+    spec:
+      containers:
+        - name: vote
+          image: vote:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080

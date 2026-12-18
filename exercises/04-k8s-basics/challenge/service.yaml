@@ -1,0 +1,12 @@
+# Service do vote, igual ao do exercício 04 (porta 80 -> 8080).
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+spec:
+  type: ClusterIP
+  selector:
+    app: vote
+  ports:
+    - port: 80
+      targetPort: 8080

@@ -1,0 +1,36 @@
+# Run 4: como o run 2 (maxUnavailable 0, maxSurge 1) + readiness probe em /healthz.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  labels:
+    app: vote
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: vote
+  template:
+    metadata:
+      labels:
+        app: vote
+    spec:
+      containers:
+        - name: vote
+          image: vote:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          # Só entra no Service quando o uvicorn já responde.
+          # (/readyz testa o Redis, que não existe neste namespace; /healthz só testa o processo.)
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 1
+            failureThreshold: 1
